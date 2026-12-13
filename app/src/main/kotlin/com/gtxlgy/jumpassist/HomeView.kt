@@ -364,7 +364,8 @@ class HomeView(context: Context) : ScrollView(context) {
         val fps = Settings.fps(context)
         val values = FloatArray(41) { index ->
             val ms = 100 + index * 40
-            (RustCore.distanceAt(ms, fps) * 12.2667).toFloat()
+            // 原生库加载失败时不至于崩掉首页，只是曲线画成一条平线。
+            runCatching { (RustCore.distanceAt(ms, fps) * 12.2667).toFloat() }.getOrDefault(0f)
         }
         curve.values = values
         curveCaption.text = "$fps 帧 · 1 世界单位 ≈ 12.3 px　　·　　0.1 s → 1.7 s"

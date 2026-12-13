@@ -77,35 +77,32 @@
 
 ---
 
-## 3. 玻璃组件：kyant 参数 → Flutter 实现
+## 3. 玻璃组件：kyant 参数 → Kotlin 实现
 
 kyant 的 [`AndroidLiquidGlass`](https://github.com/Kyant0/AndroidLiquidGlass)（Compose Multiplatform，
-Apache-2.0）在 Flutter 里没有可用实现，因此本项目按它的视觉构成在 Flutter 里 1:1 复刻了一套组件，
-名称也和它对齐（`LiquidGlass` / `LiquidButton` / `LiquidToggle` / `LiquidSlider` / `LiquidSegmented`，
-对应它的 `LiquidButton` / `LiquidToggle` / `LiquidSlider` / `LiquidBottomTabs`）。
+Apache-2.0）是 Compose 库。2.2.0 起界面改成纯 Android View，玻璃由 `GlassFrame` 用 Canvas 绘制，
+参数按它的视觉构成对齐（模糊、着色、描边、反光、投影）。
 
-| 构成 | Compose（backdrop） | 本项目（Flutter） |
+| 构成 | Compose（backdrop） | 本项目（`GlassFrame`） |
 | --- | --- | --- |
-| 背景模糊 | `RenderEffect.createBlurEffect` / 平台模糊 | `BackdropFilter(ui.ImageFilter.blur(sigmaX: 26))` |
-| 底色 | `tint` + 透明度叠层 | 双向线性渐变，白 7% → 白 2.7%（主卡叠加青绿 17%） |
+| 背景模糊 | `RenderEffect.createBlurEffect` | 外部传入的模糊位图（截图裁切后降采样 1/4 再放大） |
+| 底色 | `tint` + 透明度叠层 | 双向线性渐变，白 8% → 白 3%（主卡叠加青绿） |
 | 描边 | 渐变描边模拟折射 | 1px `LinearGradient` 描边：左上 43% 白 → 中 7% → 右下 25% |
-| 高光 | 顶部镜面反射 | 顶部 62% 处的白色渐隐（深色 10%、浅色 35%） |
-| 投影 | 彩色 glow + 黑色阴影 | `BoxShadow` 双层：强调色 glow + `-14spread` 黑阴影 |
-| 圆角裁剪 | `clip(RoundedCornerShape)` | `ClipRRect` + `CustomPaint`（先裁后画） |
+| 高光 | 顶部镜面反射 | 顶部 62% 处的白色渐隐 |
+| 投影 | 彩色 glow + 黑色阴影 | 两圈低透明度圆角矩形（不用离屏模糊） |
+| 圆角裁剪 | `clip(RoundedCornerShape)` | `Canvas.clipPath` + `drawRoundRect` |
 
-### 3.1 真折射着色器（Impeller）
+### 3.1 关于「真折射」（已下线）
 
-`ui.ImageFilter.shader` 能把「模糊后的背景」作为采样源交给片元着色器，于是玻璃的边缘可以真的
-把背景折一下，而不只是叠一层半透明色：
+1.x/2.x 之前用 Flutter 的 `ui.ImageFilter.shader` 做过一版着色器折射，随 Flutter 一起移除。
+现在用「模糊层 + 渐变 + 描边」近似，参数仍是下面这套：
 
 | 步骤 | 实现 |
 | --- | --- |
-| 输入 | `ImageFilter.compose(outer: 折射, inner: 模糊)`，即先高斯模糊再把结果喂给着色器 |
-| 形状 | `shaders/liquid_glass.frag` 用圆角矩形有符号距离场（SDF）判断「离边缘多近」 |
-| 折射 | 按 `edge²` 把采样点沿法线（指向中心）向内推最多 `u_bend` 像素 |
-| 色散 | 红/绿/蓝用 1.08 / 1.00 / 0.92 三档位移 |
-| 高光 | 边缘 8.5% 白，模拟光从玻璃侧面透进来 |
-| 退化 | 非 Impeller、编译失败、资源缺失 → `GlassShader.filter()` 返回 null → 退回纯模糊 |
+| 模糊层 | 悬浮条：最新截图里裁出面板区域，降采样 1/4 再放大绘制；首页：合成背景本身 |
+| 压暗层 | `scrimColor`（悬浮条用 75% 墨色），保证白字在浅色游戏画面上可读 |
+| 高光 | 顶部 62% 白色渐隐 + 边缘 8.5% 白 |
+| 描边 | 1px 对角渐变，左上最亮 |
 
 `u_bend` 取模糊半径的 0.55 倍（26 → 约 14dp），保证变形只发生在最外一圈，卡片中间的文字不受影响。
 着色器跑在纹理坐标里，所以半径和 bend 都乘了 `devicePixelRatio`。
