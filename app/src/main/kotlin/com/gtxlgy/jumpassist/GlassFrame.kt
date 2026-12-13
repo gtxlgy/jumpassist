@@ -17,7 +17,7 @@ import kotlin.math.abs
  * 构成和 Compose 版一致：背景模糊层 + 双向渐变底色 + 顶部反光 + 方向性描边 + 柔和投影。
  * 模糊层是外部传进来的位图（游戏画面截图或应用自己的背景），这里只负责裁切和叠加。
  */
-class GlassFrame(context: Context) : FrameLayout(context) {
+open class GlassFrame(context: Context) : FrameLayout(context) {
 
     var radiusDp: Float = Theme.RADIUS_CARD
     var tintColor: Int = 0

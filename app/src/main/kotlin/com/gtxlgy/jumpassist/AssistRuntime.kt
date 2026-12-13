@@ -3,6 +3,7 @@ package com.gtxlgy.jumpassist
 import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executors
+import com.gtxlgy.jumpassist.JumpService.CapturedFrame
 
 /**
  * 识别状态机：截图 → Rust 识别 → 判稳 → 派发长按 → 等落地。

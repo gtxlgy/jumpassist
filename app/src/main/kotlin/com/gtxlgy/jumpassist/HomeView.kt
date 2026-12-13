@@ -32,7 +32,7 @@ class HomeView(context: Context) : ScrollView(context) {
     private lateinit var curveCaption: TextView
 
     init {
-        fillViewport = true
+        isFillViewport = true
         clipToPadding = false
         isVerticalScrollBarEnabled = false
         setBackgroundColor(0x00000000)

@@ -166,7 +166,7 @@ class JumpService : AccessibilityService() {
         if (panelVisible) {
             panelParams?.let { params ->
                 val panelTop = (screen.y - params.y - params.height).toFloat()
-                y = min(y, panelTop - dp(24))
+                y = min(y, panelTop - dp(24).toFloat())
             }
         }
         if (duration <= 0 || y < screen.y * 0.55f) {
@@ -383,4 +383,5 @@ class JumpService : AccessibilityService() {
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).roundToInt()
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 }
