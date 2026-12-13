@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineGroup
@@ -126,13 +127,24 @@ class JumpService : AccessibilityService() {
     private fun ensureEngine(): FlutterEngine {
         engine?.let { return it }
         val created = FlutterEngineGroup(this)
-            .createAndRunEngine(this, DartExecutor.DartEntrypoint("overlayMain"))
+            .createAndRunEngine(this, overlayEntrypoint())
         created.lifecycleChannel.appIsResumed()
         val methodChannel = MethodChannel(created.dartExecutor.binaryMessenger, Bridge.CHANNEL)
         methodChannel.setMethodCallHandler { call, result -> handleDartCall(call, result) }
         engine = created
         channel = methodChannel
         return created
+    }
+
+    /** 自定义入口需要显式给出 bundle 路径（AOT 下该值不参与运行，但构造器要求非空）。 */
+    private fun overlayEntrypoint(): DartExecutor.DartEntrypoint {
+        val loader = FlutterInjector.instance().flutterLoader()
+        val path = runCatching {
+            loader.startInitialization(this)
+            loader.ensureInitializationComplete(this, null)
+            loader.findAppBundlePath()
+        }.getOrNull() ?: "flutter_assets/kernel_blob.bin"
+        return DartExecutor.DartEntrypoint(path, "overlayMain")
     }
 
     private fun handleDartCall(call: MethodCall, result: MethodChannel.Result) {
@@ -221,8 +233,8 @@ class JumpService : AccessibilityService() {
         var y = screen.y * 0.75f
         if (panelVisible) {
             panelParams?.let { params ->
-                val panelTop = screen.y - params.y - params.height
-                y = min(y, panelTop - dp(24))
+                val panelTop = (screen.y - params.y - params.height).toFloat()
+                y = min(y, panelTop - dp(24).toFloat())
             }
         }
         if (duration <= 0 || y < screen.y * 0.55f) {
