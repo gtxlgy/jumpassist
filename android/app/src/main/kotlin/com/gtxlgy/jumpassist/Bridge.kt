@@ -1,4 +1,4 @@
-package local.jumpassist
+package com.gtxlgy.jumpassist
 
 import android.content.ComponentName
 import android.content.Context
@@ -7,7 +7,7 @@ import android.provider.Settings
 
 /** 通道名、设置键、无障碍开关检查：Dart 与 Kotlin 共享的一套约定。 */
 object Bridge {
-    const val CHANNEL = "local.jumpassist/bridge"
+    const val CHANNEL = "com.gtxlgy.jumpassist/bridge"
     const val PREFS = "jump_settings"
     const val SHOW_PANEL = "show_panel"
     const val AUTO_NO_OVERLAY = "auto_no_overlay"

@@ -7,6 +7,7 @@
 **功能与原版一致，界面与实现全部重写**：Flutter 做界面，Rust 做视觉与蓄力计算，Kotlin 只保留无障碍的「看」和「按」。
 
 - 仓库：<https://github.com/gtxlgy/jumpassist>
+- 包名：`com.gtxlgy.jumpassist`（v2.1.0）
 - 设计规范（HyperOS 令牌、玻璃参数、组件映射）：[DESIGN.md](DESIGN.md)
 - 视觉稿（手机浏览器直接打开）：[design/preview.html](design/preview.html)
 
@@ -36,7 +37,7 @@
 │ 首页 HomeScreen                     游戏内面板 OverlayScreen（独立引擎） │
 │   · 状态/设置/校准曲线                · 状态、距离、长按、四个操作按钮   │
 └───────────────▲────────────────────────────────────▲───────────────────┘
-                │ MethodChannel local.jumpassist/bridge│
+                │ MethodChannel com.gtxlgy.jumpassist/bridge│
 ┌───────────────┴──────────────┐      ┌───────────────┴───────────────────┐
 │ MainActivity（Kotlin）        │      │ JumpService（Kotlin, 无障碍）      │
 │  · 权限跳转、电池优化、设置读写 │      │  · 窗口判定（微信是否整屏在前台）  │

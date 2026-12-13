@@ -1,4 +1,4 @@
-package local.jumpassist
+package com.gtxlgy.jumpassist
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName

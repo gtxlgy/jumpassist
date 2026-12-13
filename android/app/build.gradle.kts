@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "local.jumpassist"
+    namespace = "com.gtxlgy.jumpassist"
     compileSdk = flutter.compileSdkVersion
 
     compileOptions {
@@ -14,12 +14,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "local.jumpassist"
+        applicationId = "com.gtxlgy.jumpassist"
         // 无障碍截图 API 从 Android 11（API 30）开始提供。
         minSdk = 30
         targetSdk = 34
-        versionCode = 5
-        versionName = "2.0.0"
+        versionCode = 6
+        versionName = "2.1.0"
     }
 
     buildTypes {

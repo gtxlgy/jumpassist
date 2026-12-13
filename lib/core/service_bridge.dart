@@ -8,7 +8,7 @@ class ServiceBridge {
 
   static final ServiceBridge instance = ServiceBridge._();
 
-  static const MethodChannel _channel = MethodChannel('local.jumpassist/bridge');
+  static const MethodChannel _channel = MethodChannel('com.gtxlgy.jumpassist/bridge');
 
   /// 服务是否已启用 + 是否已关闭电池优化。
   Future<ServiceStatus> status() async {
