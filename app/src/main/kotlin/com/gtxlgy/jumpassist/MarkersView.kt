@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.ui.graphics.toArgb
 import android.view.View
 import kotlin.math.roundToInt
 
@@ -42,8 +43,8 @@ class MarkersView(
         paint.color = 0xddffffff.toInt()
         canvas.drawLine(x1, y1, x2, y2, paint)
 
-        mark(canvas, x1, y1, Theme.Accent, "起点")
-        mark(canvas, x2, y2, Theme.Warm, "落点")
+        mark(canvas, x1, y1, Theme.Accent.toArgb(), "起点")
+        mark(canvas, x2, y2, Theme.Warm.toArgb(), "落点")
     }
 
     private fun mark(canvas: Canvas, x: Float, y: Float, color: Int, label: String) {
@@ -61,7 +62,7 @@ class MarkersView(
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
 
         paint.style = Paint.Style.FILL
-        paint.color = Theme.Ink
+        paint.color = Theme.Ink.toArgb()
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
     }
 
