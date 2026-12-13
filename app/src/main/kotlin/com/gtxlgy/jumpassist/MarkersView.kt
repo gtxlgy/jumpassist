@@ -42,8 +42,8 @@ class MarkersView(
         paint.color = 0xddffffff.toInt()
         canvas.drawLine(x1, y1, x2, y2, paint)
 
-        mark(canvas, x1, y1, Theme.ACCENT, "起点")
-        mark(canvas, x2, y2, Theme.WARM, "落点")
+        mark(canvas, x1, y1, Theme.Accent, "起点")
+        mark(canvas, x2, y2, Theme.Warm, "落点")
     }
 
     private fun mark(canvas: Canvas, x: Float, y: Float, color: Int, label: String) {
@@ -61,7 +61,7 @@ class MarkersView(
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
 
         paint.style = Paint.Style.FILL
-        paint.color = Theme.INK
+        paint.color = Theme.Ink
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
     }
 

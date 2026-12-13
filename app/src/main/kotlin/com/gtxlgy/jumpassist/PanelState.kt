@@ -22,6 +22,6 @@ object PanelState {
         running.value = AssistRuntime.running
         distance.value = plan?.let { "%.1f".format(it.distance) } ?: "—"
         duration.value = plan?.let { "${it.durationMs} ms" } ?: "—"
-        bonus.value = plan?.bonusLabel
+        bonus.value = plan?.bonusLabel.orEmpty()
     }
 }

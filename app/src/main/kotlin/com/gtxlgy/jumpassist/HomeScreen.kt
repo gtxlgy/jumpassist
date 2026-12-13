@@ -537,7 +537,7 @@ private fun FooterChip(label: String, modifier: Modifier = Modifier, onClick: ()
 @Composable
 private fun AmbientBackground(modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        drawRect(Brush.linearGradient(listOf(Theme.Ink, Theme.InkDeep), endY = size.height))
+        drawRect(Brush.linearGradient(listOf(Theme.Ink, Theme.InkDeep), start = Offset.Zero, end = Offset(0f, size.height)))
         fun halo(center: Offset, radius: Float, color: Color, alpha: Float) {
             drawCircle(
                 Brush.radialGradient(listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)), center = center, radius = radius),

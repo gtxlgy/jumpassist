@@ -53,6 +53,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-runtime:2.11.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     // kyant 的液体玻璃：直接用它发布的原库
     implementation("io.github.kyant0:backdrop:2.0.2")
