@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -31,6 +29,9 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 游戏内悬浮条：玻璃背面就是最新一帧游戏画面（服务裁好传进来），
@@ -46,6 +47,7 @@ fun PanelScreen(onClose: () -> Unit) {
     }
     val shape = RoundedCornerShape(28.dp)
 
+    MiuixTheme {
     Box(Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
         Column(
             Modifier
@@ -76,15 +78,18 @@ fun PanelScreen(onClose: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(if (PanelState.running.value) Theme.Accent else Theme.Text3, CircleShape))
                 Spacer(Modifier.width(8.dp))
-                BasicText(
+                Text(
                     PanelState.status.value,
-                    style = TextStyle(color = Theme.Text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.weight(1f),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Theme.Text,
                     maxLines = 1,
+                    modifier = Modifier.weight(1f),
                 )
-                BasicText(
+                Text(
                     "✕",
-                    style = TextStyle(color = Theme.Text3, fontSize = 15.sp),
+                    fontSize = 15.sp,
+                    color = Theme.Text3,
                     modifier = Modifier.clickable { onClose() }.padding(6.dp),
                 )
             }
@@ -100,20 +105,13 @@ fun PanelScreen(onClose: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val running = PanelState.running.value
-                Action("识别", !running, Modifier.weight(1f)) {
-                    AssistRuntime.start(AssistRuntime.Mode.PREVIEW)
-                }
-                Action("跳一次", !running, Modifier.weight(1f), primary = true) {
-                    AssistRuntime.start(AssistRuntime.Mode.SINGLE)
-                }
-                Action("连跳", !running, Modifier.weight(1f), primary = true) {
-                    AssistRuntime.start(AssistRuntime.Mode.CONTINUOUS)
-                }
-                Action("停止", running, Modifier.weight(1f), danger = true) {
-                    AssistRuntime.stop("已停止")
-                }
+                TextButton("识别", { AssistRuntime.start(AssistRuntime.Mode.PREVIEW) }, Modifier.weight(1f), enabled = !running)
+                TextButton("跳一次", { AssistRuntime.start(AssistRuntime.Mode.SINGLE) }, Modifier.weight(1f), enabled = !running)
+                TextButton("连跳", { AssistRuntime.start(AssistRuntime.Mode.CONTINUOUS) }, Modifier.weight(1f), enabled = !running)
+                TextButton("停止", { AssistRuntime.stop("已停止") }, Modifier.weight(1f), enabled = running)
             }
         }
+    }
     }
 }
 
@@ -125,57 +123,14 @@ private fun Metric(label: String, value: String, modifier: Modifier = Modifier, 
             .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
             .padding(horizontal = 10.dp, vertical = 7.dp),
     ) {
-        BasicText(label, style = TextStyle(color = Theme.Text3, fontSize = 10.5.sp))
-        BasicText(
+        Text(label, fontSize = 10.5.sp, color = Theme.Text3)
+        Text(
             value,
-            style = TextStyle(
-                color = if (accent) Theme.Accent else Theme.Text,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            ),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (accent) Theme.Accent else Theme.Text,
             maxLines = 1,
             modifier = Modifier.padding(top = 2.dp),
-        )
-    }
-}
-
-@Composable
-private fun Action(
-    label: String,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    primary: Boolean = false,
-    danger: Boolean = false,
-    onTap: () -> Unit,
-) {
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        modifier
-            .height(46.dp)
-            .background(
-                when {
-                    primary -> Brush.verticalGradient(listOf(Color(0xFF2CE3BE), Color(0xFF0EA98D)))
-                    danger -> Brush.linearGradient(listOf(Theme.Danger.copy(alpha = 0.20f), Theme.Danger.copy(alpha = 0.20f)))
-                    else -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.10f)))
-                },
-                shape,
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
-            .clickable(enabled = enabled) { onTap() },
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            label,
-            style = TextStyle(
-                color = when {
-                    primary -> Color(0xFF04211B)
-                    danger -> Theme.Danger
-                    else -> Theme.Text
-                },
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
