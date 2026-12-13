@@ -80,28 +80,24 @@
 ## 3. 玻璃组件：kyant 参数 → Kotlin 实现
 
 kyant 的 [`AndroidLiquidGlass`](https://github.com/Kyant0/AndroidLiquidGlass)（Compose Multiplatform，
-Apache-2.0）是 Compose 库。2.2.0 起界面改成纯 Android View，玻璃由 `GlassFrame` 用 Canvas 绘制，
-参数按它的视觉构成对齐（模糊、着色、描边、反光、投影）。
+Apache-2.0）是 Compose 库。2.3.0 起**直接依赖它发布的 `io.github.kyant0:backdrop:2.0.2`**，
+用 `Modifier.drawBackdrop` 渲染玻璃，不再自己实现。
 
-| 构成 | Compose（backdrop） | 本项目（`GlassFrame`） |
-| --- | --- | --- |
-| 背景模糊 | `RenderEffect.createBlurEffect` | 外部传入的模糊位图（截图裁切后降采样 1/4 再放大） |
-| 底色 | `tint` + 透明度叠层 | 双向线性渐变，白 8% → 白 3%（主卡叠加青绿） |
-| 描边 | 渐变描边模拟折射 | 1px `LinearGradient` 描边：左上 43% 白 → 中 7% → 右下 25% |
-| 高光 | 顶部镜面反射 | 顶部 62% 处的白色渐隐 |
-| 投影 | 彩色 glow + 黑色阴影 | 两圈低透明度圆角矩形（不用离屏模糊） |
-| 圆角裁剪 | `clip(RoundedCornerShape)` | `Canvas.clipPath` + `drawRoundRect` |
+| 构成 | 实现 |
+| --- | --- |
+| 背景来源 | 首页：`rememberLayerBackdrop()` + `Modifier.layerBackdrop` 记录真实背景；悬浮条：`rememberCanvasBackdrop` 画入裁切后的游戏截图 |
+| 玻璃 | `Modifier.drawBackdrop(backdrop, shape) { vibrancy(); blur(4.dp); lens(10.dp, 18.dp) }` |
+| 描边 | Compose `border(1.dp, linearGradient(白 42% → 7% → 24%), shape)` |
+| 圆角 | `RoundedCornerShape(28.dp)` / 主卡 32.dp |
 
-### 3.1 关于「真折射」（已下线）
+### 3.1 参数
 
-1.x/2.x 之前用 Flutter 的 `ui.ImageFilter.shader` 做过一版着色器折射，随 Flutter 一起移除。
-现在用「模糊层 + 渐变 + 描边」近似，参数仍是下面这套：
+折射、模糊、着色都由库计算，我们只调参：
 
 | 步骤 | 实现 |
 | --- | --- |
-| 模糊层 | 悬浮条：最新截图里裁出面板区域，降采样 1/4 再放大绘制；首页：合成背景本身 |
-| 压暗层 | `scrimColor`（悬浮条用 75% 墨色），保证白字在浅色游戏画面上可读 |
-| 高光 | 顶部 62% 白色渐隐 + 边缘 8.5% 白 |
+| 卡片 | `blur(4.dp)`、`lens(10.dp, 18.dp)`、`vibrancy()` |
+| 悬浮条 | `blur(6.dp)`、`lens(12.dp, 24.dp)`，外加 `Color(0xB408110F)` 压暗保证白字可读 |
 | 描边 | 1px 对角渐变，左上最亮 |
 
 `u_bend` 取模糊半径的 0.55 倍（26 → 约 14dp），保证变形只发生在最外一圈，卡片中间的文字不受影响。

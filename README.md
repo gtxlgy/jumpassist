@@ -4,7 +4,8 @@
 
 微信「跳一跳」的屏幕识别助手：无障碍截图 → Rust 识别棋子与下一块台面 → 算出长按毫秒 → 派发手势。
 
-**2.2.0 起不再使用 Flutter**：悬浮条和首页都是原生 Kotlin，玻璃直接画在 Canvas 上，APK 从 51 MB 降到 3.6 MB。
+**2.2.0 起不再使用 Flutter**；**2.3.0 起玻璃直接用 [kyant 的 backdrop 原库](https://github.com/Kyant0/AndroidLiquidGlass)**
+（`io.github.kyant0:backdrop:2.0.2`，Apache-2.0），界面用 Jetpack Compose 写。
 
 - 仓库：<https://github.com/gtxlgy/jumpassist>
 - 包名：`com.gtxlgy.jumpassist`
@@ -29,13 +30,13 @@
 
 ```
 ┌───────────────────────────── 同一个进程 ─────────────────────────────┐
-│ MainActivity ── HomeView（玻璃卡片 + 自绘开关/分段/滑杆/曲线）        │
+│ MainActivity ── HomeScreen（Compose + drawBackdrop 玻璃卡片）         │
 │                                                                     │
 │ JumpService（无障碍）                                                │
 │   · 窗口判定（微信是否整屏在前台）                                    │
 │   · takeScreenshot → 缩到 414 宽 → CapturedFrame                     │
 │   · dispatchGesture 长按                                            │
-│   · OverlayPanel（原生玻璃面板）+ MarkersView（起落点标记）           │
+│   · PanelScreen（Compose，玻璃背面是真实游戏截图）+ MarkersView        │
 │                                                                     │
 │ AssistRuntime（状态机）                                              │
 │   截图 → Rust 识别 → 双帧判稳 → 长按 → 等落地（1.1s / 加分台 2.7s）    │
@@ -58,7 +59,7 @@
 | --- | --- | --- |
 | Rust 单元 + 合成帧测试 | `cd rust && cargo test` | 10 项全过（识别、圆台、加分台、时长反查、换皮肤） |
 | 与原 Java 实现逐项对照 | `./verification/run_parity.sh` | 3 个场景输出**逐字节一致** |
-| 原生构建 | GitHub Actions | ✅ 产出 3.6 MB APK |
+| 原生构建 | GitHub Actions | ✅ 产出 APK（Compose 后约 21 MB） |
 | 实机运行 | —— | ❌ 还没有在真机上跑过这套原生界面 |
 
 ---
@@ -68,10 +69,10 @@
 ```
 app/src/main/kotlin/com/gtxlgy/jumpassist/
   MainActivity.kt     首页入口、权限跳转、链接跳转
-  HomeView.kt         首页（玻璃卡片 + 自绘控件）
-  GlassFrame.kt       液体玻璃容器：模糊层 + 渐变 + 反光 + 描边 + 投影
-  Controls.kt         开关 / 分段控件 / 滑杆 / 曲线 / 背景
-  OverlayPanel.kt     游戏内悬浮条
+  HomeScreen.kt       首页（Compose + kyant 玻璃）
+  PanelScreen.kt      游戏内悬浮条（Compose）
+  PanelState.kt       悬浮条状态桥
+  ComposeOverlay.kt   服务里的 ComposeView 宿主
   MarkersView.kt      起落点标记（整屏、不可触摸）
   JumpService.kt      无障碍服务：截图、手势、窗口、悬浮窗
   AssistRuntime.kt    识别状态机
@@ -126,8 +127,11 @@ export ANDROID_NDK_HOME=/path/to/ndk
 
 ## 已知限制
 
-1. **玻璃没有真折射**：`BackdropFilter` 那套着色器随 Flutter 一起去掉了，现在靠「模糊层 + 描边 + 反光」营造厚度，
-   悬浮条背后的模糊图每帧从截图裁切，视觉上接近但不等同 kyant 的边缘透镜。
+1. **玻璃是真库、但背景是"补"的**：首页的玻璃背景由 `layerBackdrop` 记录，真实折射；
+   悬浮条在无障碍窗口里拿不到系统级模糊，所以把每帧截图裁切后塞进 `rememberCanvasBackdrop` 交给库处理——
+   折射/模糊是库算的，但背景分辨率受截图限制（414 宽）。
 2. **默认皮肤优先**：颜色路径命中就用原版算法，其它颜色走轮廓兜底；纯色棋子贴着浅色背景仍可能识别失败。
 3. **截图依赖系统**：`FLAG_SECURE` 画面截不到，部分 ROM 有频率限制。
+4. **构建要求**：依赖的 backdrop 2.0.2 按 **compileSdk 37.2** 编译，Compose 1.13 要求 37.1，
+   所以工程用 `compileSdk = 37 + compileSdkMinor = 2`，需要 AGP 9 + Gradle 9.5（CI 里已配好）。
 4. **原生界面未经实机验证**：这一版是照着上一版设计稿重写的，装机后可能需要微调间距。
