@@ -14,8 +14,8 @@ android {
         applicationId = "com.gtxlgy.jumpassist"
         minSdk = 30
         targetSdk = 34
-        versionCode = 9
-        versionName = "2.4.0"
+        versionCode = 10
+        versionName = "2.5.0"
     }
 
     compileOptions {
@@ -55,8 +55,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.lifecycle:lifecycle-runtime:2.11.1")
     implementation("androidx.activity:activity-compose:1.13.0")
-    // kyant 的液体玻璃
-    implementation("io.github.kyant0:backdrop:2.0.2")
     // MIUI/HyperOS 设计语言：miuix 原库
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06")
 }

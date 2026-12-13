@@ -322,36 +322,6 @@ class JumpService : AccessibilityService() {
         }
     }
 
-    /** 用最新一帧画面给悬浮条做「真实背景」：裁出面板所在区域，降采样当模糊层。 */
-    fun updatePanelBackdrop(frame: CapturedFrame) {
-        val view = panel ?: return
-        if (!panelVisible) return
-        val screen = screenSize()
-        val sx = frame.width.toFloat() / screen.x
-        val sy = frame.height.toFloat() / screen.y
-        val panelWidth = screen.x - dp(24)
-        val left = ((screen.x - panelWidth) / 2f * sx).roundToInt()
-        val top = ((screen.y - dp(PANEL_MARGIN_DP.toFloat()) - dp(PANEL_HEIGHT_DP.toFloat())) * sy).roundToInt()
-        val width = (panelWidth * sx).roundToInt().coerceAtLeast(1)
-        val height = (dp(PANEL_HEIGHT_DP.toFloat()) * sy).roundToInt().coerceAtLeast(1)
-        if (left < 0 || top < 0 || left + width > frame.width || top + height > frame.height) return
-
-        val crop = IntArray(width * height)
-        for (row in 0 until height) {
-            System.arraycopy(
-                frame.pixels,
-                (top + row) * frame.width + left,
-                crop,
-                row * width,
-                width,
-            )
-        }
-        val bitmap = Bitmap.createBitmap(crop, width, height, Bitmap.Config.ARGB_8888)
-        val tiny = blur(bitmap, 2)
-        if (tiny !== bitmap) bitmap.recycle()
-        tiny.toPanelBackdrop()
-    }
-
     // ---------------- 标记层 ----------------
 
     fun showMarkers(plan: Plan, frameWidth: Int, frameHeight: Int) {
@@ -381,13 +351,6 @@ class JumpService : AccessibilityService() {
             // 已被移除
         }
         markers = null
-    }
-
-    /** 降采样再放大＝廉价模糊，交给 Compose 侧当玻璃背景。 */
-    private fun blur(source: Bitmap, factor: Int): Bitmap {
-        val w = (source.width / factor).coerceAtLeast(1)
-        val h = (source.height / factor).coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(source, w, h, true)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).roundToInt()

@@ -104,7 +104,7 @@ object AssistRuntime {
                 retry(current, "无法截图")
                 return@capture
             }
-            service.updatePanelBackdrop(frame)
+            
             vision.execute {
                 val result = runCatching {
                     RustCore.plan(

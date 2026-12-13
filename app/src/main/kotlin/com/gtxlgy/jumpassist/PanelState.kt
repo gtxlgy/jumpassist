@@ -1,7 +1,6 @@
 package com.gtxlgy.jumpassist
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.ImageBitmap
 
 /**
  * 悬浮面板的 Compose 状态。服务线程只改数据，Compose 自己重组。
@@ -13,7 +12,6 @@ object PanelState {
     val jumps = mutableStateOf("0")
     val bonus = mutableStateOf("")
     val running = mutableStateOf(false)
-    val backdrop = mutableStateOf<ImageBitmap?>(null)
 
     fun sync() {
         val plan = AssistRuntime.plan

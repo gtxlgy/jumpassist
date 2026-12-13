@@ -1,8 +1,6 @@
 package com.gtxlgy.jumpassist
 
 import android.content.Context
-import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -43,8 +41,4 @@ fun createPanelView(context: Context, onClose: () -> Unit): ComposeView {
         attachLifecycleOwner(this, owner)
         setContent { PanelScreen(onClose) }
     }
-}
-
-fun Bitmap.toPanelBackdrop() {
-    PanelState.backdrop.value = asImageBitmap()
 }
