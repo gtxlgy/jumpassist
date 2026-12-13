@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">跳一跳助手</string>
+    <string name="service_description">微信跳一跳处于前台时，识别游戏画面中的棋子和下一块台面。点击悬浮条中的跳跃按钮后，模拟一次或连续多次长按。截图只在本机内存中处理。</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#12675F</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F2F6F4</item>
+        <item name="android:navigationBarColor">#172D29</item>
+        <item name="android:windowBackground">#F2F6F4</item>
+    </style>
+</resources>
