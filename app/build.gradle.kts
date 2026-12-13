@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.gtxlgy.jumpassist"
-    compileSdk = 36
+    compileSdk = 37
+    // kyant 的 backdrop 2.0.2 按 37.2 编译，AGP 9 用 minor 版本表达
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.gtxlgy.jumpassist"
