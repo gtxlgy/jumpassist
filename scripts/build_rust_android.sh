@@ -4,7 +4,7 @@
 #   export ANDROID_NDK_HOME=/path/to/ndk
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-out="$root/android/app/src/main/jniLibs"
+out="$root/app/src/main/jniLibs"
 
 if ! command -v cargo-ndk >/dev/null 2>&1; then
   echo "缺少 cargo-ndk：cargo install cargo-ndk" >&2

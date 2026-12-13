@@ -10,17 +10,13 @@ import kotlin.math.roundToInt
 /**
  * 起落点标记：整屏、不可触摸的原生 View。
  *
- * 之所以不放进 Flutter 悬浮窗，是因为它必须盖住整个屏幕却又不能吃到手势——
- * 触摸一旦落到这块 View 上，无障碍派发的长按就送不到游戏里了。
+ * 必须 `FLAG_NOT_TOUCHABLE`，否则无障碍派发的长按会被它吃掉，游戏收不到触摸。
  */
 class MarkersView(
     context: Context,
     private val screenWidth: Int,
     private val screenHeight: Int,
-    private val startX: Double,
-    private val startY: Double,
-    private val goalX: Double,
-    private val goalY: Double,
+    private val plan: Plan,
     private val frameWidth: Int,
     private val frameHeight: Int,
 ) : View(context) {
@@ -36,18 +32,18 @@ class MarkersView(
         if (frameWidth <= 0 || frameHeight <= 0) return
         val sx = screenWidth.toFloat() / frameWidth
         val sy = screenHeight.toFloat() / frameHeight
-        val x1 = (startX * sx).toFloat()
-        val y1 = (startY * sy).toFloat()
-        val x2 = (goalX * sx).toFloat()
-        val y2 = (goalY * sy).toFloat()
+        val x1 = (plan.startX * sx).toFloat()
+        val y1 = (plan.startY * sy).toFloat()
+        val x2 = (plan.goalX * sx).toFloat()
+        val y2 = (plan.goalY * sy).toFloat()
 
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = dp(2f)
         paint.color = 0xddffffff.toInt()
         canvas.drawLine(x1, y1, x2, y2, paint)
 
-        mark(canvas, x1, y1, 0xff19d3ae.toInt(), "起点")
-        mark(canvas, x2, y2, 0xffffb35c.toInt(), "落点")
+        mark(canvas, x1, y1, Theme.ACCENT, "起点")
+        mark(canvas, x2, y2, Theme.WARM, "落点")
     }
 
     private fun mark(canvas: Canvas, x: Float, y: Float, color: Int, label: String) {
@@ -65,7 +61,7 @@ class MarkersView(
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
 
         paint.style = Paint.Style.FILL
-        paint.color = 0xff101f1b.toInt()
+        paint.color = Theme.INK
         canvas.drawText(label, x + dp(8f), y - dp(6f), paint)
     }
 

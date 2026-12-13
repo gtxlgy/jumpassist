@@ -16,10 +16,9 @@ fi
 
 ./scripts/build_rust_android.sh
 
-flutter pub get
-flutter build apk --release
+./gradlew assembleRelease
 
 mkdir -p dist
 out="dist/JumpAssist-$(date +%Y%m%d).apk"
-cp build/app/outputs/flutter-apk/app-release.apk "$out"
+cp app/build/outputs/apk/release/app-release.apk "$out"
 ls -lh "$out"

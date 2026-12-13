@@ -8,6 +8,7 @@ pub mod contour;
 pub mod detector;
 pub mod ffi;
 pub mod frame;
+pub mod jni_bridge;
 pub mod model;
 pub mod testkit;
 

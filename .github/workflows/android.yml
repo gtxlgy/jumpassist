@@ -16,11 +16,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          # 与本地 `dart analyze` 验证过的版本保持一致
-          flutter-version: '3.50.3'
+      - uses: android-actions/setup-android@v3
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -29,33 +25,26 @@ jobs:
       - name: 安装 cargo-ndk
         run: cargo install cargo-ndk --locked
 
-      - name: 补齐 Android SDK 平台
-        run: |
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
-          echo "compileSdk 36 就绪"
-
       - name: 指定 NDK
         run: |
           ndk="$(ls -d "$ANDROID_SDK_ROOT"/ndk/* | sort -V | tail -1)"
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
           echo "使用 NDK: $ndk"
 
+      - name: 安装 SDK 平台
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          echo "compileSdk 36 就绪"
+
       - name: 交叉编译 Rust 核心
         run: ./scripts/build_rust_android.sh
 
       - name: 构建 APK
-        run: |
-          pwd
-          ls -l android/app/src/main/AndroidManifest.xml
-          grep -n flutterEmbedding android/app/src/main/AndroidManifest.xml
-          flutter pub get
-          flutter build apk --release
+        run: ./gradlew assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: JumpAssist-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
