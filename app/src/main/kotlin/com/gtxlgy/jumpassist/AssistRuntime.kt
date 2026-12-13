@@ -55,6 +55,7 @@ object AssistRuntime {
     private fun publish(message: String? = null) {
         if (message != null) status = message
         listeners.toList().forEach { it.onAssistState() }
+        PanelState.sync()
     }
 
     fun start(next: Mode) {

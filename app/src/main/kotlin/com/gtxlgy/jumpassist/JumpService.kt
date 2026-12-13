@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.compose.ui.platform.ComposeView
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -33,7 +34,7 @@ class JumpService : AccessibilityService() {
 
     companion object {
         private const val WECHAT = "com.tencent.mm"
-        private const val PANEL_HEIGHT_DP = 176
+        private const val PANEL_HEIGHT_DP = 196
         private const val PANEL_MARGIN_DP = 8
         private const val FRAME_WIDTH = 414
         private const val OVERLAY_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -53,7 +54,7 @@ class JumpService : AccessibilityService() {
     private lateinit var prefs: SharedPreferences
     private val main = Handler(Looper.getMainLooper())
 
-    private var panel: OverlayPanel? = null
+    private var panel: ComposeView? = null
     private var panelParams: WindowManager.LayoutParams? = null
     private var panelVisible = false
     private var markers: MarkersView? = null
@@ -283,7 +284,7 @@ class JumpService : AccessibilityService() {
     }
 
     private fun setPanelVisible(visible: Boolean) {
-        if (visible && panel == null) createPanel() ?: return
+        if (visible && panel == null && createPanel() == null) return
         val view = panel ?: return
         val params = panelParams ?: return
         params.alpha = if (visible) 1f else 0f
@@ -294,12 +295,11 @@ class JumpService : AccessibilityService() {
             return
         }
         panelVisible = visible
-        if (visible) view.onAssistState()
     }
 
-    private fun createPanel(): OverlayPanel? {
+    private fun createPanel(): ComposeView? {
         val screen = screenSize()
-        val view = OverlayPanel(this)
+        val view = createPanelView(this) { dismissPanel() }
         val params = WindowManager.LayoutParams(
             screen.x - dp(24),
             dp(PANEL_HEIGHT_DP.toFloat()),
@@ -315,6 +315,7 @@ class JumpService : AccessibilityService() {
             windowManager.addView(view, params)
             panel = view
             panelParams = params
+            PanelState.sync()
             view
         } catch (error: RuntimeException) {
             null
@@ -346,9 +347,9 @@ class JumpService : AccessibilityService() {
             )
         }
         val bitmap = Bitmap.createBitmap(crop, width, height, Bitmap.Config.ARGB_8888)
-        val tiny = GlassFrame.blur(bitmap, 4)
+        val tiny = blur(bitmap, 2)
         if (tiny !== bitmap) bitmap.recycle()
-        view.backdrop = tiny
+        tiny.toPanelBackdrop()
     }
 
     // ---------------- 标记层 ----------------
@@ -380,6 +381,13 @@ class JumpService : AccessibilityService() {
             // 已被移除
         }
         markers = null
+    }
+
+    /** 降采样再放大＝廉价模糊，交给 Compose 侧当玻璃背景。 */
+    private fun blur(source: Bitmap, factor: Int): Bitmap {
+        val w = (source.width / factor).coerceAtLeast(1)
+        val h = (source.height / factor).coerceAtLeast(1)
+        return Bitmap.createScaledBitmap(source, w, h, true)
     }
 
     private fun dp(value: Float): Int = (value * resources.displayMetrics.density).roundToInt()

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -29,6 +30,10 @@ android {
         }
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     sourceSets["main"].kotlin.srcDirs("src/main/kotlin")
     sourceSets["main"].jniLibs.srcDirs("src/main/jniLibs")
 }
@@ -37,4 +42,16 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.runtime:runtime")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    // kyant 的液体玻璃：直接用它发布的原库
+    implementation("io.github.kyant0:backdrop:2.0.2")
 }
