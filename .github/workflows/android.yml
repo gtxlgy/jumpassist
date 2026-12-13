@@ -52,7 +52,7 @@ jobs:
           ls -l android/app/src/main/AndroidManifest.xml
           grep -n flutterEmbedding android/app/src/main/AndroidManifest.xml
           flutter pub get
-          flutter build apk --release --verbose
+          flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:

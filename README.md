@@ -1,8 +1,12 @@
 # 跳一跳助手 · Flutter + Rust 重制版
 
+[![android](https://github.com/gtxlgy/jumpassist/actions/workflows/android.yml/badge.svg)](https://github.com/gtxlgy/jumpassist/actions/workflows/android.yml)
+
+
 微信「跳一跳」的屏幕识别助手：无障碍截图 → 识别棋子与下一块台面 → 算出长按毫秒 → 派发手势。
 **功能与原版一致，界面与实现全部重写**：Flutter 做界面，Rust 做视觉与蓄力计算，Kotlin 只保留无障碍的「看」和「按」。
 
+- 仓库：<https://github.com/gtxlgy/jumpassist>
 - 设计规范（HyperOS 令牌、玻璃参数、组件映射）：[DESIGN.md](DESIGN.md)
 - 视觉稿（手机浏览器直接打开）：[design/preview.html](design/preview.html)
 
