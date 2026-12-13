@@ -26,7 +26,10 @@ android {
         release {
             // 本地调试签名：先能装、能跑，再谈上架。
             signingConfig = signingConfigs.getByName("debug")
+            // AGP 9 的 release 默认会开资源收缩，而它要求同时开会代码收缩；
+            // 这里两个都显式关掉，包大一点但不会误删反射用到的资源。
             isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
