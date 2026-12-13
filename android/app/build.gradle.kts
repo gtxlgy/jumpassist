@@ -1,0 +1,42 @@
+plugins {
+    id("com.android.application")
+    // Flutter 的 Gradle 插件必须在 Android 插件之后应用。
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+android {
+    namespace = "local.jumpassist"
+    compileSdk = flutter.compileSdkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "local.jumpassist"
+        // 无障碍截图 API 从 Android 11（API 30）开始提供。
+        minSdk = 30
+        targetSdk = 34
+        versionCode = 5
+        versionName = "2.0.0"
+    }
+
+    buildTypes {
+        release {
+            // 本地调试签名：先能装、能跑，再谈上架。
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}

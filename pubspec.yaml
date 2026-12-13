@@ -1,0 +1,23 @@
+name: jumpassist
+description: "跳一跳助手 · Flutter + Rust 重制版"
+publish_to: "none"
+version: 2.0.0+5
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+  shaders:
+    - shaders/liquid_glass.frag
