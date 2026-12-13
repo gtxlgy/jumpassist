@@ -14,8 +14,8 @@ android {
         applicationId = "com.gtxlgy.jumpassist"
         minSdk = 30
         targetSdk = 34
-        versionCode = 10
-        versionName = "2.5.0"
+        versionCode = 11
+        versionName = "2.6.0"
     }
 
     compileOptions {
@@ -23,10 +23,20 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        create("release") {
+            // 仓库内固定密钥：保证每次构建签名一致，可以直接覆盖安装。
+            // 这是个人项目的自签名证书，密码公开；上架商店请换成自己的私钥。
+            storeFile = file("jumpassist.jks")
+            storePassword = "jumpassist"
+            keyAlias = "jumpassist"
+            keyPassword = "jumpassist"
+        }
+    }
+
     buildTypes {
         release {
-            // 本地调试签名：先能装、能跑。
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
         }

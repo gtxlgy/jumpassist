@@ -87,6 +87,21 @@ design/preview.html   静态视觉稿
 
 ---
 
+## 设计规范
+
+- **组件与配色**：全部来自 [miuix](https://github.com/compose-miuix-ui/miuix)（`top.yukonga.miuix.kmp:miuix-ui`），
+  页面骨架用 `TopAppBar` / `Card` / `BasicComponent` / `SmallTitle` / `TabRow` / `Switch` / `Slider` / `TextButton`，
+  颜色一律取 `MiuixTheme.colorScheme`，字阶取默认 `Text`。
+- **金标联盟（移动智能终端生态联盟）UX 项**：沉浸式状态栏、跟随系统的深/浅色、字号随系统缩放、
+  返回手势（`enableOnBackInvokedCallback`）、`resizeableActivity` 分屏/折叠屏、自适应图标、最小权限（无任何权限）。
+- 应用内只有一处自绘：蓄力曲线（库里没有等价组件）。
+
+## 签名
+
+`app/jumpassist.jks` 是固定在仓库里的自签名密钥（store/key 密码均为 `jumpassist`），
+CI 用它给 release 包签名，所以**每次构建签名一致，可以直接覆盖安装**。
+这是个人项目图省事的做法；要上架请换成自己的私钥，并把密码放进 CI secrets。
+
 ## 构建
 
 ```bash

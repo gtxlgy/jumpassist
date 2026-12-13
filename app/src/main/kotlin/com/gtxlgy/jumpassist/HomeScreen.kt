@@ -251,13 +251,27 @@ fun HomeScreen(activity: MainActivity) {
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton("意见反馈", { activity.openLink("mailto:1727117403@qq.com") }, Modifier.weight(1f))
-                    TextButton("个人博客", { activity.openLink("https://xingheye.icu") }, Modifier.weight(1f))
-                    TextButton("赞赏通道", { activity.openLink("https://xingheye.icu") }, Modifier.weight(1f))
+                SmallTitle("关于")
+                Card {
+                    BasicComponent(
+                        title = "意见反馈",
+                        summary = "1727117403@qq.com",
+                        onClick = { activity.openLink("mailto:1727117403@qq.com") },
+                    )
+                    HorizontalDivider()
+                    BasicComponent(
+                        title = "个人博客",
+                        summary = "xingheye.icu",
+                        onClick = { activity.openLink("https://xingheye.icu") },
+                    )
+                    HorizontalDivider()
+                    BasicComponent(
+                        title = "版本",
+                        summary = "2.6.0 · 允许二创，禁止商用",
+                    )
                 }
                 Text(
-                    "开发者：星和夜、GPT-6.1sol　·　允许二创，禁止商用",
+                    "开发者：星和夜、GPT-6.1sol",
                     color = colors.onBackgroundVariant,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 )

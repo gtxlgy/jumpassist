@@ -34,7 +34,7 @@ class JumpService : AccessibilityService() {
 
     companion object {
         private const val WECHAT = "com.tencent.mm"
-        private const val PANEL_HEIGHT_DP = 196
+        private const val PANEL_HEIGHT_DP = 208
         private const val PANEL_MARGIN_DP = 8
         private const val FRAME_WIDTH = 414
         private const val OVERLAY_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
