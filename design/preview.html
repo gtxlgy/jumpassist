@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跳一跳助手 · 视觉稿</title>
+<style>
+  :root{
+    --ink:#08110F; --ink-deep:#040B09;
+    --text:#F3F8F6; --text-2:rgba(243,248,246,.72); --text-3:rgba(243,248,246,.48);
+    --accent:#19D3AE; --accent-deep:#0B6B5B; --warm:#FFB35C; --danger:#FF6B5E; --ok:#5BE08A;
+    --r-hero:32px; --r-card:28px; --r-tile:18px;
+    --glass:linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.04));
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--ink);color:var(--text);
+    font-family:MiSans,"PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,sans-serif}
+  body{min-height:100vh;padding:18px 0 40px}
+  .stage{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+    radial-gradient(58% 34% at 88% 4%, rgba(25,211,174,.16), transparent 70%),
+    radial-gradient(66% 36% at 4% 70%, rgba(255,179,92,.09), transparent 70%),
+    radial-gradient(80% 40% at 50% 104%, rgba(11,107,91,.35), transparent 70%),
+    linear-gradient(160deg,var(--ink),var(--ink-deep))}
+  .phone{width:min(430px,100vw);margin:0 auto;padding:14px 20px 0}
+  .caption{width:min(430px,100vw);margin:26px auto 10px;padding:0 20px;
+    font-size:12px;color:var(--text-3);letter-spacing:.2px;text-align:center}
+
+  .row{display:flex;align-items:center;gap:12px}
+  .grow{flex:1;min-width:0}
+  .top{margin-bottom:24px}
+  .logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(25,211,174,.30),rgba(25,211,174,.10));
+    border:1px solid rgba(25,211,174,.35);box-shadow:0 16px 30px -14px rgba(25,211,174,.55),inset 0 1px 0 rgba(255,255,255,.25)}
+  .pawn{width:26px;height:30px;position:relative}
+  .pawn::before{content:"";position:absolute;left:5px;top:0;width:16px;height:16px;border-radius:50%;background:var(--accent)}
+  .pawn::after{content:"";position:absolute;left:3px;bottom:0;width:20px;height:13px;
+    background:var(--accent);opacity:.86;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);border-radius:0 0 3px 3px}
+  h1{font-size:26px;line-height:1.1;margin:0;letter-spacing:-.8px;font-weight:700}
+  .sub{font-size:12.5px;color:var(--text-3);margin-top:5px;font-weight:500}
+  .pill{font-size:12px;font-weight:600;color:var(--text-2);padding:5px 10px;border-radius:999px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+  .pill.accent{color:var(--accent);background:rgba(25,211,174,.14);border-color:rgba(25,211,174,.28)}
+
+  .glass{position:relative;border-radius:var(--r-card);background:var(--glass);
+    border:1px solid rgba(255,255,255,.14);padding:18px 20px;
+    -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+    box-shadow:0 26px 46px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.16);
+    overflow:hidden}
+  .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 62%)}
+  .glass.hero{border-radius:var(--r-hero);padding:20px;
+    background:linear-gradient(135deg,rgba(25,211,174,.17),rgba(255,255,255,.04) 55%),var(--glass);
+    border-color:rgba(25,211,174,.26);
+    box-shadow:0 30px 56px -30px rgba(25,211,174,.45),0 26px 46px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.20)}
+  .card+.card,.card{margin-top:16px}
+
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 14px 2px rgba(91,224,138,.55);flex:none}
+  h2{font-size:19px;margin:0;font-weight:600;letter-spacing:-.3px}
+  .body{font-size:12.5px;line-height:1.55;color:var(--text-2);margin:8px 0 0}
+  .muted{font-size:12.5px;color:var(--text-3);line-height:1.5}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:999px;
+    font-size:15px;font-weight:600;letter-spacing:-.1px;border:0;color:#04211B;
+    background:linear-gradient(180deg,#2CE3BE,#0EA98D);
+    box-shadow:0 18px 30px -18px rgba(25,211,174,.9),inset 0 1px 0 rgba(255,255,255,.35);margin-top:18px}
+  .btn.ghost{height:46px;font-size:13.5px;color:var(--text);background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  .btn .ico{width:17px;height:17px;border:2px solid currentColor;border-radius:6px;opacity:.85}
+  .btn-row{display:flex;gap:8px}
+
+  .toggle-row{display:flex;align-items:center;gap:12px;padding:2px 0}
+  .tile{width:40px;height:40px;border-radius:14px;flex:none;display:grid;place-items:center;
+    background:rgba(25,211,174,.15);border:1px solid rgba(25,211,174,.14)}
+  .tile svg{width:19px;height:19px;stroke:var(--accent);fill:none;stroke-width:1.7}
+  .t-title{font-size:15px;font-weight:600}
+  .t-desc{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.45}
+  .switch{width:50px;height:30px;border-radius:999px;background:var(--accent);position:relative;flex:none;
+    box-shadow:0 0 16px -2px rgba(25,211,174,.7);transition:.2s}
+  .switch::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;
+    background:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .switch.off{background:rgba(243,248,246,.19);box-shadow:none}
+  .switch.off::after{right:auto;left:3px;background:var(--text)}
+  .divider{height:1px;background:rgba(255,255,255,.09);margin:14px 0}
+  .hint{display:flex;gap:8px;padding:11px 12px;border-radius:16px;background:rgba(25,211,174,.07);
+    border:1px solid rgba(255,255,255,.08);margin-top:16px;font-size:12px;color:var(--text-2);line-height:1.5}
+  .hint b{color:var(--accent);font-weight:700}
+
+  .seg{display:flex;padding:4px;border-radius:999px;background:rgba(243,248,246,.11);
+    border:1px solid rgba(255,255,255,.12);position:relative;margin:8px 0 0}
+  .seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:9px 0;color:var(--text-2);z-index:1}
+  .seg em{position:absolute;top:4px;left:4px;width:calc(25% - 8px);height:calc(100% - 8px);
+    border-radius:999px;background:linear-gradient(180deg,#2CE3BE,#0EA98D);
+    box-shadow:0 10px 18px -10px rgba(25,211,174,.9)}
+  .seg span.on{color:#04211B}
+
+  .slider{position:relative;height:44px;margin-top:2px}
+  .track{position:absolute;left:0;right:0;top:14px;height:16px;border-radius:8px;
+    background:rgba(243,248,246,.14);border:1px solid rgba(255,255,255,.10)}
+  .fill{position:absolute;left:0;width:50%;top:14px;height:16px;border-radius:8px;
+    background:linear-gradient(90deg,var(--accent-deep),var(--accent))}
+  .knob{position:absolute;left:calc(50% - 14px);top:8px;width:28px;height:28px;border-radius:50%;
+    background:#F3F8F6;box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 16px 2px rgba(25,211,174,.55)}
+
+  .spark{width:100%;height:92px;margin-top:14px;display:block}
+  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:6px}
+
+  .step{display:flex;gap:12px;align-items:flex-start}
+  .num{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:12px;font-weight:700;color:var(--accent);background:rgba(25,211,174,.14);
+    border:1px solid rgba(25,211,174,.35)}
+  .rail{width:1px;height:16px;background:rgba(255,255,255,.12);margin:6px 0 6px 11px}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+  .chip{font-size:12px;color:var(--text-2);padding:9px 14px;border-radius:999px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .foot{text-align:center;font-size:12px;color:var(--text-3);margin-top:18px;line-height:1.7}
+
+  /* 游戏内悬浮条 */
+  .game{position:relative;height:470px;border-radius:26px;overflow:hidden;
+    background:radial-gradient(70% 45% at 50% 6%, #EFF2E9, #E3E8DC 60%, #DCE2D4);
+    border:1px solid rgba(255,255,255,.10);margin-top:16px}
+  .block{position:absolute;background:#D9D2C4;box-shadow:0 20px 30px -22px rgba(0,0,0,.5)}
+  .block.a{width:210px;height:78px;left:34px;bottom:96px;
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .block.b{width:120px;height:44px;right:56px;bottom:250px;
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#CFC7B8}
+  .piece{position:absolute;left:122px;bottom:150px;width:26px;height:44px}
+  .piece::before{content:"";position:absolute;left:3px;top:0;width:20px;height:20px;border-radius:50%;background:#3C4166}
+  .piece::after{content:"";position:absolute;left:1px;top:18px;width:24px;height:26px;background:#3C4166;
+    clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+  .panel{position:absolute;left:12px;right:12px;bottom:16px;border-radius:28px;padding:12px 14px 14px;
+    background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+    box-shadow:0 24px 40px -26px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.2)}
+  .panel .status{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0E1B18}
+  .panel .status .dot{width:8px;height:8px;background:var(--accent);box-shadow:0 0 10px 1px rgba(25,211,174,.8)}
+  .panel .x{margin-left:auto;color:rgba(14,27,24,.45);font-size:16px;line-height:1}
+  .metrics{display:flex;gap:8px;margin-top:8px}
+  .metric{flex:1;padding:7px 10px;border-radius:14px;background:rgba(14,27,24,.10);
+    border:1px solid rgba(255,255,255,.18)}
+  .metric i{display:block;font-style:normal;font-size:10.5px;color:rgba(14,27,24,.55);font-weight:600}
+  .metric b{display:block;font-size:13px;font-weight:700;color:#0E1B18;margin-top:2px}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .act{flex:1;height:46px;border-radius:16px;display:grid;place-items:center;font-size:13.5px;font-weight:600;
+    background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.35);color:#0E1B18}
+  .act.primary{background:linear-gradient(180deg,#2CE3BE,#0EA98D);border-color:rgba(25,211,174,.4);color:#04211B}
+  .act.danger{background:rgba(255,107,94,.16);border-color:rgba(255,107,94,.3);color:#B93A31}
+</style>
+</head>
+<body>
+<div class="stage"></div>
+
+<div class="phone">
+  <div class="row top">
+    <div class="logo"><div class="pawn"></div></div>
+    <div class="grow">
+      <h1>跳一跳助手</h1>
+      <div class="sub">识别棋子脚点 · 下一块台面中心</div>
+    </div>
+    <div class="pill">v1.3</div>
+  </div>
+
+  <div class="glass hero">
+    <div class="row">
+      <div class="dot"></div>
+      <h2 class="grow">无障碍服务已启用</h2>
+      <div class="pill accent">已就绪</div>
+    </div>
+    <p class="body">微信全屏时接管识别与长按。截图只在本机内存里处理，应用没有联网权限。</p>
+    <div class="btn"><span class="ico"></span>定位无障碍授权</div>
+    <div class="btn-row" style="margin-top:8px">
+      <div class="btn ghost" style="flex:1;margin:0">已关闭电池优化</div>
+      <div class="btn ghost" style="flex:1;margin:0">刷新状态</div>
+    </div>
+  </div>
+
+  <div class="glass card">
+    <div class="row"><h2 class="grow">运行方式</h2><span class="muted">改动即时生效</span></div>
+    <div style="height:16px"></div>
+    <div class="toggle-row">
+      <div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 14 9 5 9-5"/></svg></div>
+      <div class="grow">
+        <div class="t-title">微信悬浮条</div>
+        <div class="t-desc">游戏画面底部显示「识别 / 跳一次 / 连跳 / 停止」。</div>
+      </div>
+      <div class="switch"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="toggle-row">
+      <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 20 20 4"/></svg></div>
+      <div class="grow">
+        <div class="t-title" style="color:rgba(243,248,246,.72)">无浮窗连跳</div>
+        <div class="t-desc">回到微信自动开始，画面上没有任何悬浮条和标记。</div>
+      </div>
+      <div class="switch off"></div>
+    </div>
+    <div class="hint"><b>i</b><span>开启「无浮窗连跳」会同时隐藏悬浮条，两者互斥；切出微信自动暂停。</span></div>
+  </div>
+
+  <div class="glass card">
+    <h2>蓄力校准</h2>
+    <div style="height:14px"></div>
+    <div class="muted" style="font-weight:600;color:var(--text-2);font-size:13px">游戏帧率</div>
+    <div class="seg"><em></em><span>30</span><span class="on">60</span><span>90</span><span>120</span></div>
+
+    <div class="row" style="margin-top:18px">
+      <div class="muted grow" style="font-weight:600;color:var(--text-2);font-size:13px">长按补偿</div>
+      <div class="pill accent">+12 ms</div>
+      <span class="muted" style="color:var(--accent)">重置</span>
+    </div>
+    <div class="slider">
+      <div class="track"></div><div class="fill"></div><div class="knob"></div>
+    </div>
+    <div class="muted">跳得偏短就加补偿，偏长就减。</div>
+
+    <svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#19D3AE" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#19D3AE" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <polygon fill="url(#fill)" points="0.0,91.2 2.5,89.3 5.0,87.4 7.5,85.5 10.0,83.2 12.5,81.3 15.0,79.3 17.5,77.8 20.0,75.9 22.5,74.0 25.0,71.5 27.5,69.5 30.0,67.5 32.5,65.6 35.0,63.6 37.5,61.6 40.0,58.7 42.5,56.7 45.0,54.7 47.5,52.7 50.0,50.7 52.5,48.7 55.0,45.4 57.5,43.4 60.0,41.3 62.5,40.6 65.0,38.6 67.5,36.6 70.0,33.0 72.5,31.0 75.0,28.9 77.5,26.9 80.0,24.8 82.5,22.7 85.0,18.8 87.5,16.7 90.0,14.6 92.5,12.5 95.0,10.4 97.5,8.3 100.0,4.0 100,100 0,100"/>
+      <polyline fill="none" stroke="#19D3AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+        points="0.0,91.2 2.5,89.3 5.0,87.4 7.5,85.5 10.0,83.2 12.5,81.3 15.0,79.3 17.5,77.8 20.0,75.9 22.5,74.0 25.0,71.5 27.5,69.5 30.0,67.5 32.5,65.6 35.0,63.6 37.5,61.6 40.0,58.7 42.5,56.7 45.0,54.7 47.5,52.7 50.0,50.7 52.5,48.7 55.0,45.4 57.5,43.4 60.0,41.3 62.5,40.6 65.0,38.6 67.5,36.6 70.0,33.0 72.5,31.0 75.0,28.9 77.5,26.9 80.0,24.8 82.5,22.7 85.0,18.8 87.5,16.7 90.0,14.6 92.5,12.5 95.0,10.4 97.5,8.3 100.0,4.0"/>
+    </svg>
+    <div class="axis"><span>60 帧 · 1 世界单位 ≈ 12.3 px</span><span>0.1 s → 1.7 s</span></div>
+  </div>
+
+  <div class="glass card">
+    <h2>三步开始</h2>
+    <div style="height:14px"></div>
+    <div class="step">
+      <div class="num">1</div>
+      <div><div class="t-title">授权</div><div class="t-desc">在无障碍设置里启用「跳一跳助手」，系统有「受限设置」时先在应用信息页放行。</div></div>
+    </div>
+    <div class="rail"></div>
+    <div class="step">
+      <div class="num">2</div>
+      <div><div class="t-title">进游戏</div><div class="t-desc">微信「跳一跳」单人模式，使用默认棋子皮肤，等棋子停稳在台面上。</div></div>
+    </div>
+    <div class="rail"></div>
+    <div class="step">
+      <div class="num">3</div>
+      <div><div class="t-title">开始</div><div class="t-desc">悬浮条点「识别」确认两点，再点「跳一次」试跳或「连跳」连续跑。</div></div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <div class="chip">意见反馈</div><div class="chip">个人博客</div><div class="chip">赞赏通道</div>
+  </div>
+  <div class="foot">开发者：星和夜、GPT-6.1sol<br><span style="opacity:.6">允许二创，禁止商用</span></div>
+</div>
+
+<div class="caption">游戏内 · 悬浮条与起落点标记</div>
+<div class="phone" style="padding-bottom:34px">
+  <div class="game">
+    <div class="block a"></div>
+    <div class="block b"></div>
+    <div class="piece"></div>
+    <div class="panel">
+      <div class="status"><span class="dot"></span><span>已跳 3 次 · 距离 13.8 · 长按 507 ms</span><span class="x">×</span></div>
+      <div class="metrics">
+        <div class="metric"><i>距离</i><b>13.8</b></div>
+        <div class="metric"><i>长按</i><b>507 ms</b></div>
+        <div class="metric"><i>已跳</i><b>3</b></div>
+      </div>
+      <div class="actions">
+        <div class="act">识别</div>
+        <div class="act primary">跳一次</div>
+        <div class="act primary">连跳</div>
+        <div class="act danger">停止</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
