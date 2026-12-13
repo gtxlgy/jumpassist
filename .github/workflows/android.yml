@@ -16,8 +16,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
@@ -33,9 +31,11 @@ jobs:
 
       - name: 安装 SDK 平台
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
-          echo "compileSdk 36 就绪"
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          echo "compileSdk 36 就绪（$SDK）"
 
       - name: 交叉编译 Rust 核心
         run: ./scripts/build_rust_android.sh
