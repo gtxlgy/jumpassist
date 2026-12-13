@@ -29,6 +29,14 @@ jobs:
       - name: 安装 cargo-ndk
         run: cargo install cargo-ndk --locked
 
+      - name: 补齐 Android SDK 平台
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          echo "compileSdk 36 就绪"
+
       - name: 指定 NDK
         run: |
           ndk="$(ls -d "$ANDROID_SDK_ROOT"/ndk/* | sort -V | tail -1)"
